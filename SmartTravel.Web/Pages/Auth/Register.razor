@@ -1,0 +1,125 @@
+@page "/register"
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager Navigation
+@inject SmartTravel.Web.Services.WebAppState AppState
+@using SmartTravel.Shared.DTOs
+
+<PageTitle>Register - Smart Travel</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="text-center mb-4">
+                <h1 class="text-success fw-bold">Create an Account</h1>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" @bind="username" placeholder="Enter username" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" @bind="email" placeholder="Enter your email" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" @bind="password" placeholder="Enter your password" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" @bind="confirmPassword" placeholder="Confirm your password" />
+                    </div>
+
+                    <button class="btn btn-success w-100 py-2 fw-bold" @onclick="HandleRegister" disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span><span>Creating...</span>
+                        }
+                        else
+                        {
+                            <span>Sign Up</span>
+                        }
+                    </button>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">Already have an account?</span>
+                        <a href="/login" class="text-success ms-1 text-decoration-none fw-bold">Log in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string username = "";
+    private string email = "";
+    private string password = "";
+    private string confirmPassword = "";
+    private string? errorMessage;
+    private bool isLoading;
+
+    private async Task HandleRegister()
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Please fill in all fields.";
+            return;
+        }
+
+        if (password != confirmPassword)
+        {
+            errorMessage = "Passwords do not match.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var req = new RegisterRequest { Username = username, Email = email, Password = password };
+            var client = ClientFactory.CreateClient("ApiClient");
+            var res = await client.PostAsJsonAsync("api/auth/register", req);
+
+            if (res.IsSuccessStatusCode)
+            {
+                var result = await res.Content.ReadFromJsonAsync<LoginResponse>();
+                if (result != null)
+                {
+                    await AppState.LoginAsync(result.UserId.ToString(), result.Username, result.Email);
+                    Navigation.NavigateTo("/");
+                }
+            }
+            else
+            {
+                errorMessage = await res.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Network error: " + ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class LoginResponse
+    {
+        public Guid UserId { get; set; }
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+}

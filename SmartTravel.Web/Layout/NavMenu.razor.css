@@ -1,0 +1,108 @@
+.navbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 70px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid #eaeaea;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Left Section */
+.navbar-left {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.logo-text {
+    font-size: 24px;
+    font-weight: 800;
+    color: #10B981; /* Emerald Green */
+    letter-spacing: 0.5px;
+}
+
+/* Center Section */
+.navbar-center {
+    flex: 2;
+    display: flex;
+    justify-content: center;
+    gap: 80px; /* Spacing between words */
+}
+
+::deep .nav-link-custom {
+    color: #4b5563;
+    font-size: 20px; font-weight: bold;
+    text-decoration: none;
+    padding-bottom: 5px;
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent; /* default invisible */
+}
+
+::deep .nav-link-custom:hover {
+    color: #111827;
+}
+
+::deep .nav-link-custom.active {
+    font-weight: 700;
+    color: #111827;
+    border-bottom: 2px solid #10B981; /* Underline and color when active */
+}
+
+/* Right Section */
+.navbar-right {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.user-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #374151;
+    background-color: transparent;
+}
+
+.user-action-btn:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+.user-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.logout-text {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .navbar-top {
+        padding: 0 15px;
+    }
+    .logo-text {
+        font-size: 18px;
+    }
+    .navbar-center {
+        gap: 15px;
+    }
+    ::deep .nav-link-custom {
+        font-size: 14px;
+    }
+    .logout-text {
+        display: none; /* Hide text on small screens, keep icon */
+    }
+}

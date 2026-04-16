@@ -1,0 +1,59 @@
+<header class="navbar-top">
+    <!-- Left Section: Logo -->
+    <div class="navbar-left">
+        <span class="logo-text">Smart Travel</span>
+    </div>
+
+    <!-- Center Section: Core Navigation -->
+    <nav class="navbar-center">
+        <NavLink href="" Match="NavLinkMatch.All" class="nav-link-custom">Explore</NavLink>
+        <NavLink href="favorites" class="nav-link-custom">Favorites</NavLink>
+        <NavLink href="plantrip" class="nav-link-custom">Plan Trip</NavLink>
+    </nav>
+
+    <!-- Right Section: User Actions -->
+    <div class="navbar-right">
+        @if (AppState.IsLoggedIn)
+        {
+            <div class="user-action-btn" @onclick="HandleLogout">
+                <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span class="logout-text">Log Out</span>
+            </div>
+        }
+        else
+        {
+            <div class="user-action-btn border-0" @onclick="GoToLogin">
+                <span class="logout-text fw-bold text-success">Log In</span>
+            </div>
+        }
+    </div>
+</header>
+
+@code {
+    [Inject] private SmartTravel.Web.Services.WebAppState AppState { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        AppState.OnStateChanged += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        AppState.OnStateChanged -= StateHasChanged;
+    }
+
+    private async Task HandleLogout()
+    {
+        await AppState.LogoutAsync();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
+    private void GoToLogin()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}

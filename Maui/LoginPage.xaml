@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartTravel.Maui.LoginPage"
+             Title="Smart Travel - Log In"
+             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#1E1E1E}">
+    <ScrollView VerticalOptions="Center">
+        <StackLayout Padding="30" Spacing="20" MaximumWidthRequest="400" HorizontalOptions="Center">
+            <Label Text="Smart Travel" 
+                   TextColor="#10B981" 
+                   FontAttributes="Bold" 
+                   FontSize="36" 
+                   HorizontalOptions="Center" 
+                   Margin="0,0,0,10" />
+            <Label Text="Sign in to plan your next great adventure" 
+                   FontSize="16" 
+                   HorizontalOptions="Center" 
+                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                   Margin="0,0,0,30" />
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="EmailEntry" Placeholder="Email Address" Keyboard="Email" Margin="15,5" TextColor="Black"/>
+            </Frame>
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" Margin="15,5" TextColor="Black"/>
+            </Frame>
+            <Button Text="Log In" Clicked="OnLoginClicked" BackgroundColor="#10B981" TextColor="White" CornerRadius="8" HeightRequest="50" FontAttributes="Bold" FontSize="16" Margin="0,15,0,0"/>
+            <Label Text="Don't have an account? Sign up" FontSize="15" TextColor="#10B981" HorizontalOptions="Center" TextDecorations="Underline" Margin="0,15,0,0">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRegisterTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" Color="#10B981" HorizontalOptions="Center" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

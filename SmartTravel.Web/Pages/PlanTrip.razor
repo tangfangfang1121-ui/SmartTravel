@@ -1,0 +1,628 @@
+@page "/plantrip"
+@inject IHttpClientFactory ClientFactory
+@inject IJSRuntime JS
+@using SmartTravel.Shared.Models
+@using SmartTravel.Shared.Entities
+
+<PageTitle>Plan Trip</PageTitle>
+
+<h1 class="d-print-none">Smart Trip Planning</h1>
+
+<div class="row">
+    <div class="col-md-6 d-print-none">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Planning Settings</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Folder:</label>
+                    <select class="form-select" value="@selectedFolder" @onchange="OnFolderChanged">
+                        <option value="">-- Please select --</option>
+                        @foreach (var folder in folders)
+                        {
+                            <option value="@folder">@folder</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">Start Date:</label>
+                        <input type="date" class="form-control" @bind="startDate" />
+                    </div>
+                    <div class="col">
+                        <label class="form-label">End Date:</label>
+                        <input type="date" class="form-control" @bind="endDate" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">Daily Start Time:</label>
+                        <input type="time" class="form-control" @bind="dailyStartTime" />
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Daily End Time:</label>
+                        <input type="time" class="form-control" @bind="dailyEndTime" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">Lunch Time:</label>
+                        <input type="time" class="form-control" @bind="lunchTime" />
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Dinner Time:</label>
+                        <input type="time" class="form-control" @bind="dinnerTime" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">Start Location (Optional):</label>
+                        <select class="form-select" @bind="startLocationName">
+                            <option value="">-- Not specified --</option>
+                            @foreach (var loc in folderLocations)
+                            {
+                                <option value="@loc.Name">@loc.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Start Time:</label>
+                        <input type="time" class="form-control" @bind="tripStartTime" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">End Location (Optional):</label>
+                        <select class="form-select" @bind="endLocationName">
+                            <option value="">-- Not specified --</option>
+                            @foreach (var loc in folderLocations)
+                            {
+                                <option value="@loc.Name">@loc.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">End Time:</label>
+                        <input type="time" class="form-control" @bind="tripEndTime" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Hotel Location (Optional):</label>
+                    <select class="form-select" @bind="hotelLocationName">
+                        <option value="">-- Not specified --</option>
+                        @foreach (var loc in folderLocations)
+                        {
+                            <option value="@loc.Name">@loc.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Suggested Stay (minutes): @globalStayMinutes</label>
+                    <input type="range" class="form-range" min="15" max="90" step="1" @bind="globalStayMinutes" @bind:event="oninput" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Travel Mode:</label>
+                    <select class="form-select" @bind="travelMode">
+                        <option value="driving">Driving</option>
+                        <option value="transit">Transit</option>
+                        <option value="walking">Walking</option>
+                        <option value="bicycling">Bicycling</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary w-100" @onclick="PlanTripAsync" disabled="@isPlanning">
+                    @if (isPlanning)
+                    {
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span> Planning...</span>
+                    }
+                    else
+                    {
+                        <span>Start Planning Optimal Route</span>
+                    }
+                </button>
+
+                @if (planError != null)
+                {
+                    <div class="alert alert-danger mt-3">@planError</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 print-w-100">
+        <div class="card mb-4 d-print-none">
+            <div class="card-body">
+                <h5 class="card-title">Trip Preview Map</h5>
+                <div id="planMap" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ccc;"></div>
+            </div>
+        </div>
+        <div class="card print-border-0">
+            <div class="card-body print-p-0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Planning Result</h5>
+                    @if (itinerary != null && itinerary.Any())
+                    {
+                        <div class="d-print-none">
+                            <button class="btn btn-outline-secondary btn-sm me-2" @onclick="PrintItinerary">
+                                <i class="bi bi-printer"></i> Print
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" @onclick="DownloadItineraryText">
+                                <i class="bi bi-download"></i> Download Text
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                @if (suitabilityScore > 0 && itinerary != null && itinerary.Any())
+                {
+                    <div class="d-flex align-items-center mb-3 p-3 bg-light rounded border">
+                        <div class="me-3 position-relative" style="width: 60px; height: 60px;">
+                            <svg viewBox="0 0 36 36" style="width: 100%; height: 100%;">
+                                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3" stroke-dasharray="100, 100" />
+                                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="@((suitabilityScore >= 80) ? "#4caf50" : (suitabilityScore >= 60) ? "#ff9800" : "#f44336")" stroke-width="3" stroke-dasharray="@suitabilityScore, 100" />
+                            </svg>
+                            <div class="position-absolute top-50 start-50 translate-middle fw-bold" style="font-size: 0.85rem; color: @((suitabilityScore >= 80) ? "#4caf50" : (suitabilityScore >= 60) ? "#ff9800" : "#f44336");">@suitabilityScore%</div>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">Plan Suitability</h6>
+                            <small class="text-muted">Calculated based on locations, hours, ratings and warnings</small>
+                        </div>
+                    </div>
+                }
+
+                @if (itinerary == null)
+                {
+                    <p class="text-muted">Please set parameters on the left and click 'Start Planning Optimal Route'.</p>
+                }
+                else if (!itinerary.Any())
+                {
+                    <p class="text-muted">Failed to generate itinerary.</p>
+                }
+                else
+                {
+                    @foreach (var dayGroup in itinerary.GroupBy(i => i.ArrivalTime.Date))
+                    {
+                        <div class="mt-4 mb-2">
+                            <h5 class="fw-bold text-primary border-bottom pb-2">@dayGroup.Key.ToString("yyyy-MM-dd (dddd)", new System.Globalization.CultureInfo("en-US"))</h5>
+                        </div>
+                        <div class="list-group mb-3">
+                            @foreach (var item in dayGroup)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <h6 class="mb-1 fw-bold me-2">@item.Name</h6>
+                                        </div>
+                                        @if (item.Notes == "Traffic")
+                                        {
+                                            <span class="badge bg-primary rounded-pill">🚗</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success rounded-pill">🏁</span>
+                                        }
+                                    </div>
+                                    @if (item.Location != null && item.Location.Rating > 0)
+                                    {
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="text-warning fw-bold me-2" style="font-size: 0.9rem;">
+                                                Rating: @item.Location.Rating.ToString("F1") ⭐
+                                            </div>
+                                            @if (item.Location.PhotoUrls != null && item.Location.PhotoUrls.Any())
+                                            {
+                                                <button class="btn btn-sm btn-outline-info py-0 px-1 me-1" @onclick="() => ShowPhotos(item.Location.PhotoUrls, item.Name, item.Location)" title="View Photos">
+                                                    <i class="bi bi-image"></i> 📷
+                                                </button>
+                                            }
+                                            <button class="btn btn-sm btn-outline-secondary py-0 px-1" @onclick="() => ShowInfoModal(item.Location, item.Name)" title="View Details">
+                                                ℹ️
+                                            </button>
+                                        </div>
+                                    }
+                                    else if (item.Location != null)
+                                    {
+                                        <div class="mb-1">
+                                            @if (item.Location.PhotoUrls != null && item.Location.PhotoUrls.Any())
+                                            {
+                                                <button class="btn btn-sm btn-outline-info py-0 px-1 me-1" @onclick="() => ShowPhotos(item.Location.PhotoUrls, item.Name, item.Location)" title="View Photos">
+                                                    <i class="bi bi-image"></i> 📷
+                                                </button>
+                                            }
+                                            <button class="btn btn-sm btn-outline-secondary py-0 px-1" @onclick="() => ShowInfoModal(item.Location, item.Name)" title="View Details">
+                                                ℹ️
+                                            </button>
+                                        </div>
+                                    }
+
+                                    @if (item.Notes == "Traffic")
+                                    {
+                                        <p class="mb-1 text-primary">
+                                            <small>Travel Mode: @item.TravelMode | Travel Time: @item.TravelTimeMinutes mins</small><br/>
+                                            <small class="text-muted">Departure Time: @item.ArrivalTime.ToString("HH:mm") | Arrival Time: @item.DepartureTime.ToString("HH:mm")</small>
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-1">
+                                            <small class="text-muted">Est. Arrival: @item.ArrivalTime.ToString("HH:mm") | Est. Departure: @item.DepartureTime.ToString("HH:mm")</small><br/>
+                                            <div class="d-flex align-items-center mt-1 mb-1">
+                                                <small class="text-muted me-2">Suggested Stay:</small>
+                                                <input type="range" class="form-range" style="width: 100px;" min="15" max="240" @bind="item.StayMinutes" @bind:event="oninput" />
+                                                <small class="text-muted ms-2">@item.StayMinutes mins</small>
+                                            </div>
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(item.Notes))
+                                        {
+                                            <small class="@(item.Notes.Contains("⚠️") ? "text-danger fw-bold" : "text-muted")">@item.Notes</small>
+                                        }
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Modal -->
+@if (showPhotoModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header d-flex justify-content-between">
+                    <h5 class="modal-title">@photoModalTitle</h5>
+                    <button class="btn btn-outline-secondary btn-sm me-auto ms-3" @onclick="ToggleLocationDetails">
+                        @(showLocationDetails ? "Hide Details" : "Show Details")
+                    </button>
+                    <button type="button" class="btn-close" @onclick="ClosePhotoModal"></button>
+                </div>
+                <div class="modal-body text-center position-relative">
+                    @if (currentPhotoUrls != null && currentPhotoUrls.Any())
+                    {
+                        <img src="@currentPhotoUrls[currentPhotoIndex]" alt="@photoModalTitle" class="img-fluid rounded" style="max-height: 70vh;" />
+
+                        @if (currentPhotoUrls.Count > 1)
+                        {
+                            <button class="btn btn-dark position-absolute top-50 start-0 translate-middle-y ms-3" @onclick="PrevPhoto" style="opacity: 0.7;">&lt;</button>
+                            <button class="btn btn-dark position-absolute top-50 end-0 translate-middle-y me-3" @onclick="NextPhoto" style="opacity: 0.7;">&gt;</button>
+                            <div class="mt-2 text-muted">@(currentPhotoIndex + 1) / @currentPhotoUrls.Count</div>
+                        }
+                    }
+
+                    @if (showLocationDetails && currentItemLocation != null)
+                    {
+                        <div class="alert alert-info mt-3 text-start mb-0">
+                            <strong>🕒 Open Hours:</strong> @currentItemLocation.OpenTime.ToString(@"hh\:mm") - @currentItemLocation.CloseTime.ToString(@"hh\:mm")<br/>
+                            <strong>📅 Requires Booking:</strong> @(currentItemLocation.RequiresBooking ? "Yes" : "No")<br/>
+                            <strong>🎫 Requires Ticket:</strong> @(currentItemLocation.RequiresTicket ? "Yes" : "No")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<string> folders = new();
+    private string selectedFolder = "";
+    private List<FavoriteLocation> folderLocations = new();
+
+    private DateTime startDate = DateTime.Today;
+    private DateTime endDate = DateTime.Today.AddDays(1);
+    private TimeOnly dailyStartTime = new TimeOnly(9, 0);
+    private TimeOnly dailyEndTime = new TimeOnly(20, 0);
+    private TimeOnly lunchTime = new TimeOnly(12, 0);
+    private TimeOnly dinnerTime = new TimeOnly(18, 30);
+    private TimeOnly tripStartTime = new TimeOnly(9, 0);
+    private TimeOnly tripEndTime = new TimeOnly(18, 0);
+
+    private string startLocationName = "";
+    private string endLocationName = "";
+    private string hotelLocationName = "";
+    private string travelMode = "driving";
+    private int globalStayMinutes = 60;
+
+    private bool isPlanning = false;
+    private string? planError;
+    private List<ItineraryItemDto>? itinerary;
+    private int suitabilityScore = 0;
+
+    [Inject] private SmartTravel.Web.Services.WebAppState AppState { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private string GetUserId() => AppState.UserId ?? "00000000-0000-0000-0000-000000000001";
+
+    private bool showPhotoModal = false;
+    private List<string> currentPhotoUrls = new();
+    private int currentPhotoIndex = 0;
+    private string photoModalTitle = "";
+    private bool showLocationDetails = false;
+    private LocationDto? currentItemLocation;
+
+    private void ShowPhotos(List<string> urls, string title, LocationDto location)
+    {
+        if (urls != null && urls.Any())
+        {
+            currentPhotoUrls = urls;
+            currentPhotoIndex = 0;
+            photoModalTitle = title;
+            currentItemLocation = location;
+            showLocationDetails = false;
+            showPhotoModal = true;
+        }
+    }
+
+    private void ShowInfoModal(LocationDto location, string title)
+    {
+        currentPhotoUrls = new List<string>();
+        currentPhotoIndex = 0;
+        photoModalTitle = title;
+        currentItemLocation = location;
+        showLocationDetails = true;
+        showPhotoModal = true;
+    }
+
+    private void NextPhoto()
+    {
+        if (currentPhotoUrls.Any())
+        {
+            currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotoUrls.Count;
+        }
+    }
+
+    private void PrevPhoto()
+    {
+        if (currentPhotoUrls.Any())
+        {
+            currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotoUrls.Count) % currentPhotoUrls.Count;
+        }
+    }
+
+    private void ToggleLocationDetails()
+    {
+        showLocationDetails = !showLocationDetails;
+    }
+
+    private void ClosePhotoModal()
+    {
+        showPhotoModal = false;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AppState.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        await LoadFolders();
+    }
+
+    private async Task LoadFolders()
+    {
+        try
+        {
+            var client = ClientFactory.CreateClient("ApiClient");
+            var response = await client.GetAsync($"api/favorites/folders?userId={GetUserId()}");
+            if (response.IsSuccessStatusCode)
+            {
+                var serverFolders = await response.Content.ReadFromJsonAsync<List<string>>();
+                if (serverFolders != null)
+                {
+                    var set = new HashSet<string>(serverFolders, StringComparer.OrdinalIgnoreCase);
+                    if (!set.Contains("Default")) set.Add("Default");
+                    folders = set.OrderBy(x => x).ToList();
+                }
+            }
+        }
+        catch
+        {
+            // Ignore errors
+        }
+        finally
+        {
+            if (!folders.Contains("Default"))
+            {
+                folders.Add("Default");
+            }
+
+            if (folders.Any())
+            {
+                if (string.IsNullOrEmpty(selectedFolder) || !folders.Contains(selectedFolder))
+                {
+                    selectedFolder = folders.First();
+                }
+                await LoadFolderLocations();
+            }
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnFolderChanged(ChangeEventArgs e)
+    {
+        selectedFolder = e.Value?.ToString() ?? "";
+        startLocationName = "";
+        endLocationName = "";
+        hotelLocationName = "";
+        await LoadFolderLocations();
+    }
+
+    private async Task LoadFolderLocations()
+    {
+        folderLocations.Clear();
+        if (string.IsNullOrEmpty(selectedFolder)) return;
+
+        try
+        {
+            var client = ClientFactory.CreateClient("ApiClient");
+            var response = await client.GetAsync($"api/favorites?userId={GetUserId()}&folder={Uri.EscapeDataString(selectedFolder)}");
+            if (response.IsSuccessStatusCode)
+            {
+                var locs = await response.Content.ReadFromJsonAsync<List<FavoriteLocation>>();
+                if (locs != null)
+                {
+                    folderLocations = locs;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore errors
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // In a real app, you should fetch the API key from a secure configuration endpoint
+            // For now, we'll pass an empty string or a placeholder
+            await JS.InvokeVoidAsync("initPlanMap", "planMap", "AIzaSyArvNewQ82fdVUMy7mfr6Kuzgz0B3VGOO4");
+        }
+    }
+
+    private async Task PlanTripAsync()
+    {
+        if (string.IsNullOrEmpty(selectedFolder))
+        {
+            planError = "Please select a folder first";
+            return;
+        }
+
+        if (!folderLocations.Any())
+        {
+            planError = "This folder has no locations";
+            return;
+        }
+
+        isPlanning = true;
+        planError = null;
+        itinerary = null;
+        suitabilityScore = 0;
+
+        try
+        {
+            var startDateTime = startDate.Date + tripStartTime.ToTimeSpan();
+            var endDateTime = endDate.Date + tripEndTime.ToTimeSpan();
+
+            var request = new RouteRequest
+            {
+                StartTime = startDateTime,
+                EndTime = endDateTime,
+                DailyStartTime = dailyStartTime.ToTimeSpan(),
+                DailyEndTime = dailyEndTime.ToTimeSpan(),
+                LunchTime = lunchTime.ToTimeSpan(),
+                DinnerTime = dinnerTime.ToTimeSpan(),
+                StartLocation = string.IsNullOrEmpty(startLocationName) ? null : startLocationName,
+                EndLocation = string.IsNullOrEmpty(endLocationName) ? null : endLocationName,
+                HotelLocation = string.IsNullOrEmpty(hotelLocationName) ? null : hotelLocationName,
+                UserId = GetUserId(),
+                FolderName = selectedFolder,
+                TravelMode = travelMode,
+                Locations = folderLocations.Select(f => new LocationDto(
+                     f.Name, f.Latitude, f.Longitude, f.Type, f.OpenTime, f.CloseTime, globalStayMinutes, f.Rating, f.RequiresBooking, f.RequiresTicket, f.PhotoUrls)).ToList()
+            };
+
+            var client = ClientFactory.CreateClient("ApiClient");
+            var response = await client.PostAsJsonAsync("api/Route/optimize", request);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<PlanResponse>();
+                if (result?.Itinerary != null)
+                {
+                    itinerary = result.Itinerary;
+                    suitabilityScore = result.SuitabilityScore;
+                    var locations = itinerary.Where(i => i.Location != null).Select(i => new { lat = i.Location!.Lat, lng = i.Location!.Lon, title = i.Name }).ToList();
+                    await JS.InvokeVoidAsync("updatePlanMap", locations);
+                }
+            }
+            else
+            {
+                planError = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            planError = $"Error occurred: {ex.Message}";
+        }
+        finally
+        {
+            isPlanning = false;
+        }
+    }
+    private async Task PrintItinerary()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    private async Task DownloadItineraryText()
+    {
+        if (itinerary == null || !itinerary.Any()) return;
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"--- Smart Travel Itinerary: {(string.IsNullOrEmpty(selectedFolder) ? "Plan" : selectedFolder)} ---");
+        sb.AppendLine();
+
+        foreach (var dayGroup in itinerary.GroupBy(i => i.ArrivalTime.Date))
+        {
+            sb.AppendLine($"=== Day: {dayGroup.Key:yyyy-MM-dd dddd} ===");
+            foreach (var item in dayGroup)
+            {
+                string timeRange = item.Notes == "Traffic" 
+                    ? $"{item.DepartureTime:HH:mm} -> {item.ArrivalTime:HH:mm}"
+                    : $"{item.ArrivalTime:HH:mm} - {item.DepartureTime:HH:mm}";
+
+                sb.AppendLine($"[{timeRange}] {item.Name}");
+
+                if (item.Location != null)
+                {
+                    sb.AppendLine($"    Type: {item.Location.Type}");
+                    if (item.Location.Rating > 0) sb.AppendLine($"    Rating: {item.Location.Rating:F1}/5");
+                }
+
+                if (!string.IsNullOrEmpty(item.Notes) && item.Notes != "Traffic")
+                {
+                    sb.AppendLine($"    Note: {item.Notes}");
+                }
+            }
+            sb.AppendLine();
+        }
+
+        var textStr = sb.ToString();
+        var bytes = System.Text.Encoding.UTF8.GetBytes(textStr);
+        var base64 = Convert.ToBase64String(bytes);
+        var url = $"data:text/plain;charset=utf-8;base64,{base64}";
+
+        await JS.InvokeVoidAsync("eval", $@"
+            var a = document.createElement('a'); 
+            a.href = '{url}'; 
+            a.download = 'Itinerary.txt'; 
+            document.body.appendChild(a); 
+            a.click(); 
+            document.body.removeChild(a);
+        ");
+    }
+
+    public class PlanResponse
+    {
+        public List<ItineraryItemDto> Itinerary { get; set; } = new();
+        public int SuitabilityScore { get; set; }
+    }
+}

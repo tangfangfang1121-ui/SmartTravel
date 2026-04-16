@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Maui.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:SmartTravel.Maui"
+    Title="Smart Travel" 
+    Shell.FlyoutBehavior="Disabled">
+
+    <!-- Keep TitleView to replace NavBar visually -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="Auto,*,Auto" HeightRequest="50" BackgroundColor="White" Padding="15,0,15,0">
+            <Label Text="Smart Travel" TextColor="#10B981" FontAttributes="Bold" FontSize="20" VerticalOptions="Center" Grid.Column="0" />
+            
+            <!-- We will build dynamic Auth logic in Right Navigation -->
+            <HorizontalStackLayout x:Name="AuthContainer" Spacing="5" VerticalOptions="Center" HorizontalOptions="End" Grid.Column="2">
+                <!-- Will be manipulated by code-behind depending on the state -->
+            </HorizontalStackLayout>
+        </Grid>
+    </Shell.TitleView>
+
+    <TabBar>
+        <ShellContent Title="Explore" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+        <ShellContent Title="Favorites" ContentTemplate="{DataTemplate local:FavoriteFoldersPage}" Route="FavoriteFoldersPage" />
+        <ShellContent Title="Plan Trip" ContentTemplate="{DataTemplate local:PlanTripPage}" Route="PlanTripPage" />
+        <ShellContent Title="My Trip" ContentTemplate="{DataTemplate local:LocalTripsPage}" Route="LocalTripsPage" />
+    </TabBar>
+</Shell>
+

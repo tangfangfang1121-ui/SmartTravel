@@ -1,0 +1,108 @@
+@page "/login"
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager Navigation
+@inject SmartTravel.Web.Services.WebAppState AppState
+@using SmartTravel.Shared.DTOs
+
+<PageTitle>Login - Smart Travel</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="text-center mb-4">
+                <h1 class="text-success fw-bold">Smart Travel</h1>
+                <p class="text-muted">Sign in to plan your next great adventure</p>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" @bind="email" placeholder="Enter your email" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" @bind="password" placeholder="Enter your password" />
+                    </div>
+
+                    <button class="btn btn-success w-100 py-2 fw-bold" @onclick="HandleLogin" disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span><span>Logging in...</span>
+                        }
+                        else
+                        {
+                            <span>Log In</span>
+                        }
+                    </button>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">Don't have an account?</span>
+                        <a href="/register" class="text-success ms-1 text-decoration-none fw-bold">Sign up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string email = "";
+    private string password = "";
+    private string? errorMessage;
+    private bool isLoading;
+
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Please enter both email and password.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var req = new LoginRequest { Email = email, Password = password };
+            var client = ClientFactory.CreateClient("ApiClient");
+            var res = await client.PostAsJsonAsync("api/auth/login", req);
+
+            if (res.IsSuccessStatusCode)
+            {
+                var result = await res.Content.ReadFromJsonAsync<LoginResponse>();
+                if (result != null)
+                {
+                    await AppState.LoginAsync(result.UserId.ToString(), result.Username, result.Email);
+                    Navigation.NavigateTo("/");
+                }
+            }
+            else
+            {
+                errorMessage = await res.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Network error: " + ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class LoginResponse
+    {
+        public Guid UserId { get; set; }
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+}

@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+@inject SmartTravel.Web.Services.WebAppState AppState
+
+<div class="page">
+    <main>
+        <NavMenu />
+
+        <article class="content">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await AppState.InitializeAsync();
+    }
+}

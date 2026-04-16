@@ -1,0 +1,30 @@
+﻿
+@media print {
+    body { background: #fff; margin:0; padding:0; }
+    .print-w-100 { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
+    .print-border-0 { border: none !important; box-shadow: none !important; }
+    .print-p-0 { padding: 0 !important; }
+    /* Hide top nav and sidebars */
+    .navbar-top, .sidebar, .top-row, nav { display: none !important; }
+    main { margin-left: 0 !important; width: 100% !important; }
+    
+    /* Prevent cards and list items from being cut off */
+    .card, .list-group-item, .d-flex.align-items-center.mb-3 ount 114{
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+}
+
+
+@media print {
+    body { background: #fff; margin:0; padding:0; }
+    .print-w-100 { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
+    .print-border-0 { border: none !important; box-shadow: none !important; }
+    .print-p-0 { padding: 0 !important; }
+    .navbar-top, .sidebar, .top-row, nav { display: none !important; }
+    main { margin-left: 0 !important; width: 100% !important;[0..113] }
+    .card, .list-group-item, .d-flex {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+}

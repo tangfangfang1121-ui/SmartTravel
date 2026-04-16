@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+             x:Class="SmartTravel.Maui.MainPage">
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="10" BackgroundColor="#F0F0F0">
+            <Entry x:Name="LocationEntry" Placeholder="Enter a location..." WidthRequest="250" TextColor="#333333" BackgroundColor="White" PlaceholderColor="#999999" />
+            <Button Text="Search" Clicked="OnSearchClicked" BackgroundColor="#2196F3" />
+            <Button x:Name="SaveBtn" Text="Save" Clicked="OnSaveClicked" IsVisible="False" BackgroundColor="#4CAF50" />
+        </HorizontalStackLayout>
+
+        <!-- Map display area (MyMap is invisible on Windows to prevent crash) -->
+        <ContentView x:Name="MapContainer" Grid.Row="1" />
+
+        <!-- Windows placeholder prompt -->
+        <VerticalStackLayout Grid.Row="1" HorizontalOptions="Center" VerticalOptions="Center" Spacing="10"
+                             IsVisible="{OnPlatform WinUI=True, Default=False}">
+            <Label Text="Map display (Currently unavailable on Windows)" HorizontalOptions="Center" FontAttributes="Bold" />
+            <Label Text="Native map engine may cause crash on PC. Please experience Google Maps route planning on mobile." 
+                   HorizontalOptions="Center" TextColor="Gray" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <!-- Search result details display area -->
+        <Border x:Name="DetailsPanel" Grid.Row="2" IsVisible="False" Margin="10" Padding="15" BackgroundColor="White">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="5">
+                <!-- Name and icons -->
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label x:Name="ResultName" FontSize="18" FontAttributes="Bold" TextColor="Black" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                
+                <Label x:Name="ResultAddress" FontSize="14" TextColor="Gray" />
+                <HorizontalStackLayout Spacing="15" Margin="0,5,0,0">
+                    <Label x:Name="ResultRating" FontSize="14" TextColor="#FF9800" FontAttributes="Bold" />
+                    <Label x:Name="ResultType" FontSize="14" TextColor="#2196F3" />
+                </HorizontalStackLayout>
+                <Label x:Name="ResultOpenHours" FontSize="12" TextColor="DarkGray" />
+
+                <!-- Add Extra Info Container for toggle -->
+                <Border x:Name="ExtraInfoPanel" IsVisible="False" BackgroundColor="#f8f9fa" Padding="10" Margin="0,5">
+                    <VerticalStackLayout Spacing="2">
+                        <Label x:Name="OpenHoursText" FontSize="12" TextColor="#333" />
+                        <Label x:Name="BookingText" FontSize="12" TextColor="#333" />
+                        <Label x:Name="TicketText" FontSize="12" TextColor="#333" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <ScrollView Orientation="Horizontal" Margin="0,5,0,0">
+                    <HorizontalStackLayout x:Name="PhotosContainer" Spacing="10" />
+                </ScrollView>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:SmartTravel.Maui.Converters"
+             x:Class="SmartTravel.Maui.FavoritesPage"
+             Title="My Favorites">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:DoubleToBoolConverter x:Key="DoubleToBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <StackLayout Padding="20" Spacing="10">
+        <!-- Folder selection dropdown -->
+        <Picker x:Name="FolderPicker" 
+                Title="Select Folder"
+                TitleColor="Gray"
+                FontSize="16"
+                HorizontalOptions="FillAndExpand" 
+                SelectedIndexChanged="OnFolderPickerChanged" />
+
+        <HorizontalStackLayout Spacing="10" x:Name="NewFolderLayout" IsVisible="False">
+            <Entry x:Name="NewFolderEntry" Placeholder="New folder name" HorizontalOptions="FillAndExpand" />
+            <Button Text="Create" Clicked="OnCreateFolderClicked" />
+        </HorizontalStackLayout>
+
+        <Label Text="My Favorites" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+        <CollectionView x:Name="FavoritesList">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,8" Stroke="#D0D0D0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <HorizontalStackLayout Spacing="20">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold"/>
+                                <Label Text="{Binding Rating, StringFormat='Rating: {0:F1} ⭐'}" 
+                                       FontSize="14" TextColor="#FF9800" FontAttributes="Bold"
+                                       IsVisible="{Binding Rating, Converter={x:StaticResource DoubleToBoolConverter}}" />
+                                <Label Text="{Binding FormattedAddress}" FontSize="12" TextColor="#888888"/>
+                                <Label Text="{Binding FolderName, StringFormat='📂 {0}'}" FontSize="11" TextColor="#2196F3" />
+                            </VerticalStackLayout>
+                            <Button Text="Delete" Clicked="OnDeleteFavoriteClicked" HorizontalOptions="End" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Button Text="Refresh" Clicked="OnRefreshClicked" />
+    </StackLayout>
+</ContentPage>

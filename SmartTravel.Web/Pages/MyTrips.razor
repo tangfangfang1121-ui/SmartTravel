@@ -1,0 +1,114 @@
+@page "/mytrips"
+@inject IHttpClientFactory ClientFactory
+@inject SmartTravel.Web.Services.WebAppState AppState
+@using System.Net.Http.Json
+
+<PageTitle>My Cloud Trips</PageTitle>
+
+<h1>My Cloud Trips</h1>
+
+@if (isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!AppState.IsLoggedIn)
+{
+    <p><strong>Please log in to see your saved cloud trips.</strong></p>
+}
+else if (trips == null || trips.Count == 0)
+{
+    <p>No trips have been planned and saved to the cloud yet.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var trip in trips)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@trip.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@trip.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</h6>
+                        <p class="card-text">
+                            <strong>Suitability Score:</strong> 
+                            <span class="@GetScoreColor(trip.SuitabilityScore)">@trip.SuitabilityScore / 100</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private bool isLoading = true;
+    private List<CloudTripDto> trips = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AppState.IsLoggedIn)
+        {
+            await LoadTrips();
+        }
+        else
+        {
+            isLoading = false;
+        }
+        
+        AppState.OnStateChanged += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        if (AppState.IsLoggedIn && trips.Count == 0)
+        {
+            _ = InvokeAsync(LoadTrips);
+        }
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        AppState.OnStateChanged -= HandleStateChanged;
+    }
+
+    private async Task LoadTrips()
+    {
+        isLoading = true;
+        try
+        {
+            var userId = AppState.UserId ?? "00000000-0000-0000-0000-000000000001";
+            var client = ClientFactory.CreateClient("ApiClient");
+            var response = await client.GetAsync($"api/Route/history?userId={userId}");
+            if (response.IsSuccessStatusCode)
+            {
+                trips = await response.Content.ReadFromJsonAsync<List<CloudTripDto>>() ?? new List<CloudTripDto>();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading trips: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string GetScoreColor(int score)
+    {
+        if (score >= 80) return "text-success fw-bold";
+        if (score >= 60) return "text-warning fw-bold";
+        return "text-danger fw-bold";
+    }
+
+    public class CloudTripDto
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public int SuitabilityScore { get; set; }
+        public string? RouteDataJson { get; set; }
+    }
+}

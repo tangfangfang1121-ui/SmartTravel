@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartTravel.Maui.RegisterPage"
+             Title="Smart Travel - Create Account"
+             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#1E1E1E}">
+
+    <ScrollView VerticalOptions="Center">
+        <StackLayout Padding="30" Spacing="20" MaximumWidthRequest="400" HorizontalOptions="Center">
+
+            <Label Text="Create an Account" 
+                   FontSize="28" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center" 
+                   TextColor="#10B981" 
+                   Margin="0,0,0,20"/>
+
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="UsernameEntry" Placeholder="Username" Margin="15,5" TextColor="Black"/>
+            </Frame>
+            
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="EmailEntry" Placeholder="Email Address" Keyboard="Email" Margin="15,5" TextColor="Black"/>
+            </Frame>
+
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" Margin="15,5" TextColor="Black"/>
+            </Frame>
+            
+            <Frame CornerRadius="10" Padding="0" HasShadow="False" BorderColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}" BackgroundColor="White">
+                <Entry x:Name="ConfirmPasswordEntry" Placeholder="Confirm Password" IsPassword="True" Margin="15,5" TextColor="Black"/>
+            </Frame>
+
+            <Button Text="Sign Up" 
+                    Clicked="OnRegisterClicked"
+                    BackgroundColor="#10B981"
+                    TextColor="White"
+                    CornerRadius="8"
+                    HeightRequest="50"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Margin="0,10,0,0"/>
+            
+            <Label Text="Already have an account? Log in"
+                   FontSize="15"
+                   TextColor="#10B981"
+                   HorizontalOptions="Center"
+                   TextDecorations="Underline"
+                   Margin="0,10,0,0">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnLoginTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" Color="#10B981" HorizontalOptions="Center" />
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

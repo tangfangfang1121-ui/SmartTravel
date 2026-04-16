@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartTravel.Maui.ProfilePage"
+             Title="Profile"
+             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#1E1E1E}">
+    
+    <ScrollView VerticalOptions="Center">
+        <StackLayout Padding="30" Spacing="30" MaximumWidthRequest="400" HorizontalOptions="Center">
+
+            <Image Source="dotnet_bot.png" 
+                   HeightRequest="120" 
+                   HorizontalOptions="Center" />
+
+            <Label Text="My Profile" 
+                   FontSize="24" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center" 
+                   TextColor="{AppThemeBinding Light=#111827, Dark=#F9FAFB}" />
+
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="100,*" RowSpacing="15">
+                <Label Text="Username:" FontAttributes="Bold" Grid.Row="0" Grid.Column="0" VerticalOptions="Center"/>
+                <Label x:Name="UsernameLabel" Text="-" Grid.Row="0" Grid.Column="1" VerticalOptions="Center"/>
+
+                <Label Text="Email:" FontAttributes="Bold" Grid.Row="1" Grid.Column="0" VerticalOptions="Center"/>
+                <Label x:Name="EmailLabel" Text="-" Grid.Row="1" Grid.Column="1" VerticalOptions="Center"/>
+            </Grid>
+
+            <BoxView HeightRequest="1" Color="LightGray" Margin="0,20" />
+
+            <Button Text="Log Out" 
+                    Clicked="OnLogoutClicked"
+                    BackgroundColor="#EF4444"
+                    TextColor="White"
+                    CornerRadius="8"
+                    HeightRequest="50"
+                    FontAttributes="Bold" />
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

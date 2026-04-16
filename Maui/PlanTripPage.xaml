@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+             xmlns:converters="clr-namespace:SmartTravel.Maui.Converters"
+             x:Class="SmartTravel.Maui.PlanTripPage"
+             Title="Plan Trip">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
+            <converters:DoubleToBoolConverter x:Key="DoubleToBoolConverter" />
+            <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+            <converters:InverseStringToBoolConverter x:Key="InverseStringToBoolConverter" />
+            <converters:ListToBoolConverter x:Key="ListToBoolConverter" />
+            <converters:ObjectToBoolConverter x:Key="ObjectToBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="20">
+            <Label Text="Smart Trip Planning" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
+
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="15" ColumnSpacing="10">
+                <!-- Row 0: Dates -->
+                <Label Text="Dates:" VerticalOptions="Center" Grid.Row="0" Grid.Column="0"/>
+                <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*, Auto, *" ColumnSpacing="5">
+                    <DatePicker x:Name="StartDatePicker" Format="yyyy-MM-dd" Grid.Column="0" />
+                    <Label Text="to" VerticalOptions="Center" Grid.Column="1" />
+                    <DatePicker x:Name="EndDatePicker" Format="yyyy-MM-dd" Grid.Column="2" />
+                </Grid>
+
+                <!-- Row 1: Daily Time -->
+                <Label Text="Daily Time:" VerticalOptions="Center" Grid.Row="1" Grid.Column="0"/>
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*, Auto, *" ColumnSpacing="5">
+                    <TimePicker x:Name="DailyStartTimePicker" Format="HH:mm" Grid.Column="0" />
+                    <Label Text="to" VerticalOptions="Center" Grid.Column="1" />
+                    <TimePicker x:Name="DailyEndTimePicker" Format="HH:mm" Grid.Column="2" />
+                </Grid>
+
+                <!-- Row 2: Meals -->
+                <Label Text="Meals:" VerticalOptions="Center" Grid.Row="2" Grid.Column="0"/>
+                <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="Auto, *, Auto, *" ColumnSpacing="5">
+                    <Label Text="Lunch:" VerticalOptions="Center" Grid.Column="0" FontSize="12" TextColor="Gray" />
+                    <TimePicker x:Name="LunchTimePicker" Format="HH:mm" Grid.Column="1" />
+                    <Label Text="Dinner:" VerticalOptions="Center" Grid.Column="2" FontSize="12" TextColor="Gray" />
+                    <TimePicker x:Name="DinnerTimePicker" Format="HH:mm" Grid.Column="3" />
+                </Grid>
+
+                <!-- Row 3: Start Location -->
+                <Label Text="Start Location:" VerticalOptions="Center" Grid.Row="3" Grid.Column="0"/>
+                <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                    <Picker x:Name="StartLocationPicker" Title="Start Location (Opt)" ItemDisplayBinding="{Binding Name}" Grid.Column="0" Margin="0,0,50,0" />
+                    <TimePicker x:Name="TripStartTimePicker" Format="HH:mm" Grid.Column="1" WidthRequest="70" />
+                </Grid>
+
+                <!-- Row 4: End Location -->
+                <Label Text="End Location:" VerticalOptions="Center" Grid.Row="4" Grid.Column="0"/>
+                <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                    <Picker x:Name="EndLocationPicker" Title="End Location (Opt)" ItemDisplayBinding="{Binding Name}" Grid.Column="0" Margin="0,0,50,0" />
+                    <TimePicker x:Name="TripEndTimePicker" Format="HH:mm" Grid.Column="1" WidthRequest="70" />
+                </Grid>
+
+                <!-- Row 5: Hotel Location -->
+                <Label Text="Hotel Location:" VerticalOptions="Center" Grid.Row="5" Grid.Column="0"/>
+                <Picker x:Name="HotelLocationPicker" Title="Select Hotel Location (Optional)" Grid.Row="5" Grid.Column="1" ItemDisplayBinding="{Binding Name}" />
+
+                <!-- Row 6: Suggested Stay -->
+                <Label Text="Suggested Stay:" VerticalOptions="Center" Grid.Row="6" Grid.Column="0"/>
+                <HorizontalStackLayout Grid.Row="6" Grid.Column="1" Spacing="10" VerticalOptions="Center">
+                    <Slider x:Name="GlobalStaySlider" Minimum="15" Maximum="90" Value="60" WidthRequest="150" VerticalOptions="Center" />
+                    <Label Text="{Binding Source={x:Reference GlobalStaySlider}, Path=Value, StringFormat='{0:F0} mins'}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- Row 7: Folder Selection -->
+                <Label Text="Select Folder:" VerticalOptions="Center" Grid.Row="7" Grid.Column="0"/>
+                <Picker x:Name="FolderPicker" Title="Select Folder to Plan" Grid.Row="7" Grid.Column="1" SelectedIndexChanged="OnFolderPickerChanged" />
+
+                <!-- Row 8: Travel Mode -->
+                <Label Text="Travel Mode:" VerticalOptions="Center" Grid.Row="8" Grid.Column="0"/>
+                <Picker x:Name="TravelModePicker" Title="Select Travel Mode" Grid.Row="8" Grid.Column="1">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Driving</x:String>
+                            <x:String>Transit</x:String>
+                            <x:String>Walking</x:String>
+                            <x:String>Bicycling</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Grid>
+
+            <Button Text="Start Planning Optimal Route" 
+                    Clicked="OnPlanTripClicked" 
+                    BackgroundColor="#2196F3" 
+                    CornerRadius="20" 
+                    HeightRequest="50"
+                    FontSize="18"/>
+
+            <Button Text="Save Trip for Offline Info"
+                    Clicked="OnSaveTripOfflineClicked"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    CornerRadius="20"
+                    HeightRequest="40"
+                    IsVisible="{Binding HasScore}"
+                    Margin="0,5,0,0"/>
+
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="false" Color="#2196F3" />
+
+            <!-- Trip Preview Map -->
+            <Border Padding="0" HeightRequest="300" Margin="0,10">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                 <Grid>
+                     <ContentView x:Name="MapContainer" />
+
+                     <Label Text="Trip Preview Map (Currently unavailable on Windows)" 
+                            IsVisible="{OnPlatform WinUI=True, Default=False}"
+                            HorizontalOptions="Center" VerticalOptions="Center" 
+                            TextColor="Gray" FontSize="12" />
+                 </Grid>
+            </Border>
+
+            <BoxView HeightRequest="1" Color="LightGray" />
+
+            <Label Text="Planning Result:" FontSize="20" FontAttributes="Bold" />
+
+            <Border Stroke="#E0E0E0" Padding="15" Margin="0,10,0,5" BackgroundColor="#F8F9FA" IsVisible="{Binding HasScore}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto, *">
+                     <Grid WidthRequest="60" HeightRequest="60"  Grid.Column="0" Margin="0,0,15,0">
+                         <Ellipse Stroke="{Binding SuitabilityColor}" StrokeThickness="6" Fill="Transparent" />
+                         <Label Text="{Binding SuitabilityScore, StringFormat='{0}%'}" TextColor="{Binding SuitabilityColor}" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                     </Grid>
+                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                         <Label Text="Plan Suitability" FontSize="16" FontAttributes="Bold" TextColor="#333" />
+                         <Label Text="Calculated based on locations, hours, ratings and warnings" FontSize="12" TextColor="Gray" />
+                     </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <CollectionView x:Name="ItineraryList" IsGrouped="True">
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding DateString}" FontSize="20" FontAttributes="Bold" TextColor="#2196F3" Margin="0,15,0,5" />
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5" Padding="10" Stroke="#E0E0E0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="8" />
+                            </Border.StrokeShape>
+                            <Grid ColumnDefinitions="*, 80">
+                                <VerticalStackLayout Spacing="5" Grid.Column="0">
+                                    <!-- Title and Interactive Icons -->
+                                    <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                                        <Label Text="{Binding PlaceName}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+
+                                        <!-- Extra Info Toggle (ℹ️) -->
+                                        <Border IsVisible="{Binding HasTags}" Stroke="Transparent" BackgroundColor="Transparent" Padding="5,0">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleTagsCommand}" CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="ℹ️" FontSize="16" VerticalOptions="Center" TextColor="#17a2b8" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                    
+                                    <!-- Add Rating -->
+                                    <HorizontalStackLayout IsVisible="{Binding HasRating}" Spacing="2">
+                                        <Label Text="⭐" FontSize="12" VerticalOptions="Center" />
+                                        <Label Text="{Binding Rating, StringFormat='{0:F1}'}" FontSize="12" TextColor="#FF9800" FontAttributes="Bold" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding FormattedTime}" FontSize="14" TextColor="Gray" />
+                                    
+                                    <!-- Toggleable Location Details -->
+                                    <Border IsVisible="{Binding ShowTags}" BackgroundColor="#f8f9fa" Padding="8" Margin="0,5">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="5"/>
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="2">
+                                            <HorizontalStackLayout Spacing="5">
+                                                <Label Text="🕒" FontSize="12" VerticalOptions="Center" />
+                                                <Label Text="{Binding Location.OpenTime, StringFormat='{0:hh\\:mm}'}" FontSize="12" TextColor="#333" />
+                                                <Label Text="-" FontSize="12" TextColor="#333" />
+                                                <Label Text="{Binding Location.CloseTime, StringFormat='{0:hh\\:mm}'}" FontSize="12" TextColor="#333" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="5">
+                                                <Label Text="📅" FontSize="12" VerticalOptions="Center" />
+                                                <Label Text="Booking Required:" FontSize="12" TextColor="#6c757d" />
+                                                <Label Text="{Binding Location.RequiresBooking}" FontSize="12" TextColor="#333" FontAttributes="Bold" />
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Spacing="5">
+                                                <Label Text="🎟️" FontSize="12" VerticalOptions="Center" />
+                                                <Label Text="Ticket Required:" FontSize="12" TextColor="#6c757d" />
+                                                <Label Text="{Binding Location.RequiresTicket}" FontSize="12" TextColor="#333" FontAttributes="Bold" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    
+                                    <Label Text="{Binding TransitInfo}" 
+                                           FontSize="12" 
+                                           TextColor="#007BFF"
+                                           IsVisible="{Binding HasTransit}" />
+                                    
+                                    <!-- Warning Info -->
+                                    <HorizontalStackLayout IsVisible="{Binding HasWarning}" Spacing="5" Margin="0,2,0,0">
+                                        <Label Text="⚠️" FontSize="12" VerticalOptions="Center" />
+                                        <Label Text="{Binding WarningMessage}" TextColor="#d9534f" FontSize="12" FontAttributes="Italic" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                
+                                <!-- Permanent Image if available -->
+                                <Border Grid.Column="1" HeightRequest="60" WidthRequest="60" IsVisible="{Binding HasPhoto}" HorizontalOptions="End" VerticalOptions="Start" Padding="0">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ZoomImageCommand}" CommandParameter="{Binding FirstPhotoUrl}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="6" />
+                                    </Border.StrokeShape>
+                                    <Image Source="{Binding FirstPhotoUrl}" Aspect="AspectFill" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>
+

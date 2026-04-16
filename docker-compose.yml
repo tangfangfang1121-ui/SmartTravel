@@ -1,0 +1,30 @@
+services:
+  # 数据库容器
+  db:
+    image: postgres:15
+    container_name: smart-travel-db
+    restart: always
+    environment:
+      POSTGRES_USER: travel_admin
+      POSTGRES_PASSWORD: travel_password123
+      POSTGRES_DB: SmartTravelDB
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 数据库管理工具 (浏览器访问 http://localhost:5050)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: smart-travel-pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@travel.com
+      PGADMIN_DEFAULT_PASSWORD: admin_password123
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
